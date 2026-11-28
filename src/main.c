@@ -516,6 +516,9 @@ lval_eval_expr(lval_t* v)
         case LVAL_QEXPR:
                 return v;
         }
+
+        panic();
+        return NULL;
 }
 
 
@@ -566,7 +569,11 @@ expr  : <num> | <sym> | <sexpr> | <qexpr> ;\
         {
                 // READ
                 char* input_buffer = my_rl_readline(my_rl);
-                if (!input_buffer) break;
+                if (!input_buffer)
+                {
+                        printf("\n");
+                        break;
+                }
 
                 // EVALUATE
                 mpc_result_t r;

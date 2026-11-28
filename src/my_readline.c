@@ -9,7 +9,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "panic.h"
 #include "my_readline.h"
 
 readline_t* 
@@ -17,7 +16,7 @@ my_rl_create(char* prompt, int buf_size)
 {
         readline_t* r = malloc(sizeof(readline_t));
 
-        r->prompt = malloc(sizeof(char) * strlen(prompt));
+        r->prompt = malloc(sizeof(char) * (strlen(prompt) + 1));
         strcpy(r->prompt, prompt);
 
         r->buf_size = buf_size;
@@ -54,7 +53,12 @@ my_rl_readline(readline_t* r)
         char* s = malloc(sizeof(char) * r->buf_size);
 
         fputs(r->prompt, stdout);
-        if(fgets(s, r->buf_size, stdin) == NULL) panic();
+        if(fgets(s, r->buf_size, stdin) == NULL)
+        {
+                free(s);
+                return NULL;
+        }
+
         r->history[r->history_len] = s;
         r->history_len += 1;
 
