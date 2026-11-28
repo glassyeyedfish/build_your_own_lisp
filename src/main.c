@@ -3,31 +3,13 @@
 #include <stdlib.h>
 
 #include <limits.h>
-#include <math.h>
 #include <string.h>
 
+#include "panic.h"
 #include "my_readline.h"
 
 #include "mpc.h"
 
-
-
-
-
-
-
-// ============================================================================
-//      Panic
-// ============================================================================
-
-#define panic() panic_internal(__FILE__, __LINE__);
-
-void 
-panic_internal(char* file, int line)
-{
-        fprintf(stderr, "[ERR] Panic in %s @ %d\n", file, line);
-        exit(EXIT_FAILURE);
-}
 
 
 
@@ -595,7 +577,6 @@ expr  : <num> | <sym> | <sexpr> | <qexpr> ;\
                         printf("\n");
 
                         mpc_err_delete(r.error);
-                        free(input_buffer);
                         continue;
                 }
 
@@ -611,10 +592,9 @@ expr  : <num> | <sym> | <sexpr> | <qexpr> ;\
 
                 lval_destroy(v);
                 mpc_ast_delete(r.output);
-                free(input_buffer);
         }
 
-        // Clean up, clean up, everybody clean up!
+        // Clean up, clean up, everybody everywhere!
         mpc_cleanup(5, 
                 num_parser, 
                 sym_parser, 

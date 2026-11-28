@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "panic.h"
 #include "my_readline.h"
 
 readline_t* 
@@ -24,7 +25,7 @@ my_rl_create(char* prompt, int buf_size)
         r->history_len = 0;
         r->history_cap = MY_READLINE_HISTORY_CAP_INIT;
 
-        r->history = malloc(sizeof(char) * r->buf_size * r->history_cap);
+        r->history = malloc(sizeof(char*) * r->history_cap);
 
         return r;
 }
@@ -32,6 +33,10 @@ my_rl_create(char* prompt, int buf_size)
 void 
 my_rl_destroy(readline_t* r)
 {
+        for (int i = 0; i < r->history_len; i += 1)
+        {
+                free(r->history[i]);
+        }
         free(r->history);
         free(r->prompt);
         free(r);
@@ -43,12 +48,14 @@ my_rl_readline(readline_t* r)
         if (r->history_len >= r->history_cap)
         {
                 r->history_cap += MY_READLINE_HISTORY_CAP_INIT;
-                r->history = realloc(r->history, sizeof(char) * r->buf_size * r->history_cap);
+                r->history = realloc(r->history, sizeof(char*) * r->history_cap);
         }
 
-        char* s;
+        char* s = malloc(sizeof(char) * r->buf_size);
+
         fputs(r->prompt, stdout);
-        s = fgets(r->history[r->history_len * r->buf_size], r->buf_size, stdin);
+        if(fgets(s, r->buf_size, stdin) == NULL) panic();
+        r->history[r->history_len] = s;
         r->history_len += 1;
 
         return s;
