@@ -58,7 +58,8 @@ lval_create_sym(char* sym)
 
         lval_t* v = malloc(sizeof(lval_t));
         v->type = LVAL_SYM;
-        v->chars = sym;
+        v->chars = malloc(strlen(sym) + 1);
+        strcpy(v->chars, sym);
         return v;
 }
 
@@ -92,13 +93,16 @@ lval_destroy(lval_t* v)
                 break;
 
         case LVAL_NUM:
+                break;
+
         case LVAL_SYM:
+                free(v->chars);
                 break;
 
         case LVAL_SEXPR:
         case LVAL_QEXPR:
                 if (v->cell_count == 0) break;
-                for (int i = 0; i < (v->cell_count); i += 1) lval_destroy(v->cell[i]);
+                for (int i = 0; i < v->cell_count; i += 1) lval_destroy(v->cell[i]);
                 free(v->cell);
                 break;
         }
@@ -128,6 +132,7 @@ void
 lval_remove_cell_from_front(lval_t* v)
 {
         v->cell_count -= 1;
+        lval_destroy(v->cell[0]);
         for (int i = 0; i < v->cell_count; i += 1)
         {
                 v->cell[i] = v->cell[i+1];
@@ -163,7 +168,7 @@ lval_build_sym_from_ast(mpc_ast_t* t)
 }
 
 lval_t*
-lval_internal_build_sexpr_or_qexpr(mpc_ast_t* t, lval_t* v)
+lval_internal_build_expr_list(mpc_ast_t* t, lval_t* v)
 {
         // If the sexpr contains 0 expression, we're done.
         if (t->children_num <= 2) return v;
@@ -183,7 +188,7 @@ lval_build_sexpr_from_ast(mpc_ast_t* t)
 {
         // sexpr : '(' <expr>* ')' ;
         lval_t* v = lval_create_sexpr();
-        lval_internal_build_sexpr_or_qexpr(t, v);
+        lval_internal_build_expr_list(t, v);
         return v;
 }
 
@@ -192,7 +197,7 @@ lval_build_qexpr_from_ast(mpc_ast_t* t)
 {
         // qexpr : '{' <expr>* '}' ;
         lval_t* v = lval_create_qexpr();
-        lval_internal_build_sexpr_or_qexpr(t, v);
+        lval_internal_build_expr_list(t, v);
         return v;
 }
 
