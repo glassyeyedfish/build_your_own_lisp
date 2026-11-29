@@ -480,8 +480,43 @@ lval_eval_head(lval_t* v)
         }
 
         lval_t* r = lval_take_cell(v, 1);
+        lval_destroy(v);
         while (r->cell_count > 1) lval_erase_cell(r, r->cell_count - 1);
         return r;
+}
+
+/**
+ * @param v a 2 cell sexpr with 1 qexpr as an arg
+ *
+ * @return the qexpr from arg with the first cell removed
+ */
+lval_t*
+lval_eval_tail(lval_t* v)
+{
+        if (v->cell_count != 2)
+        {
+                lval_destroy(v);
+                return lval_create_err("Function 'tail' only takes one argument!");
+        }
+
+        if (v->cell[1]->type != LVAL_QEXPR)
+        {
+                lval_destroy(v);
+                return lval_create_err("Function 'tail' arg must be a Q-Expression!");
+        }
+
+        if (v->cell[1]->cell_count < 1)
+        {
+                lval_destroy(v);
+                return lval_create_err("Function 'tail' arg cannot be empty!");
+        }
+
+        lval_t* r = lval_take_cell(v, 1);
+        lval_destroy(v);
+        lval_erase_cell(r, 0);
+        return r;
+
+        return NULL;
 }
 
 lval_t*
@@ -496,6 +531,7 @@ lval_eval_sym(lval_t* v)
         else if (strcmp(v->cell[0]->chars, "/") == 0) r = lval_eval_div(v);
         else if (strcmp(v->cell[0]->chars, "list") == 0) r = lval_eval_list(v);
         else if (strcmp(v->cell[0]->chars, "head") == 0) r = lval_eval_head(v);
+        else if (strcmp(v->cell[0]->chars, "tail") == 0) r = lval_eval_tail(v);
 
         if (r == NULL) panic();
 
@@ -595,7 +631,7 @@ main(void)
         mpca_lang(MPCA_LANG_DEFAULT,
 "\
 num   : /-?[0-9]+/ ;\
-sym   : '+' | '-' | '*' | '/' | \"list\" | \"head\" ;\
+sym   : '+' | '-' | '*' | '/' | \"list\" | \"head\" | \"tail\" ;\
 sexpr : '(' <expr>* ')' ;\
 qexpr : '{' <expr>* '}' ;\
 expr  : <num> | <sym> | <sexpr> | <qexpr> ;\
