@@ -133,10 +133,7 @@ lval_remove_cell_from_front(lval_t* v)
 {
         v->cell_count -= 1;
         lval_destroy(v->cell[0]);
-        for (int i = 0; i < v->cell_count; i += 1)
-        {
-                v->cell[i] = v->cell[i+1];
-        }
+        memmove(&v->cell[0], &v->cell[1], sizeof(lval_t*) * v->cell_count);
         v->cell = realloc(v->cell, sizeof(lval_t*) * v->cell_count);
 }
 
