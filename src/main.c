@@ -121,20 +121,29 @@ lval_destroy(lval_t* v)
 // ============================================================================
 
 void
-lval_add_cell_to_end(lval_t* v, lval_t* new_cell)
+lval_insert_cell(lval_t* v, lval_t* new_cell)
 {
         v->cell_count += 1;
         v->cell = realloc(v->cell, sizeof(lval_t*) * v->cell_count);
         v->cell[v->cell_count - 1] = new_cell;
 }
 
-void 
-lval_remove_cell_from_front(lval_t* v)
+lval_t*
+lval_take_cell(lval_t* v, int i)
 {
+        lval_t* r = v->cell[i];
+
         v->cell_count -= 1;
-        lval_destroy(v->cell[0]);
-        memmove(&v->cell[0], &v->cell[1], sizeof(lval_t*) * v->cell_count);
+        memmove(&v->cell[i], &v->cell[i+1], sizeof(lval_t*) * (v->cell_count - i));
         v->cell = realloc(v->cell, sizeof(lval_t*) * v->cell_count);
+
+        return r;
+}
+
+void 
+lval_erase_cell(lval_t* v, int i)
+{
+        lval_destroy(lval_take_cell(v, i));
 }
 
 
@@ -174,7 +183,7 @@ lval_internal_build_expr_list(mpc_ast_t* t, lval_t* v)
         {
                 lval_t* new_cell = lval_build_expr_from_ast(t->children[i]);
                 if (new_cell == NULL) panic();
-                lval_add_cell_to_end(v, new_cell);
+                lval_insert_cell(v, new_cell);
         }
 
         return v;
@@ -425,6 +434,11 @@ lval_eval_div(lval_t* v)
         return lval_create_num(r);
 }
 
+/**
+ * @param v an sexpr with count >= 2
+ *
+ * @return a qexpr with the first cell removed
+ */
 lval_t*
 lval_eval_list(lval_t* v)
 {
@@ -434,9 +448,40 @@ lval_eval_list(lval_t* v)
                 return lval_create_err("List must have at least one argument!");
         }
 
-        lval_remove_cell_from_front(v);
+        lval_erase_cell(v, 0);
         v->type = LVAL_QEXPR;
         return v;
+}
+
+/**
+ * @param v a 2 cell sexpr with 1 qexpr as an arg
+ *
+ * @return a qexpr with only the first element from arg
+ */
+lval_t*
+lval_eval_head(lval_t* v)
+{
+        if (v->cell_count != 2)
+        {
+                lval_destroy(v);
+                return lval_create_err("Function 'head' only takes one argument!");
+        }
+
+        if (v->cell[1]->type != LVAL_QEXPR)
+        {
+                lval_destroy(v);
+                return lval_create_err("Function 'head' arg must be a Q-Expression!");
+        }
+
+        if (v->cell[1]->cell_count < 1)
+        {
+                lval_destroy(v);
+                return lval_create_err("Function 'head' arg cannot be empty!");
+        }
+
+        lval_t* r = lval_take_cell(v, 1);
+        while (r->cell_count > 1) lval_erase_cell(r, r->cell_count - 1);
+        return r;
 }
 
 lval_t*
@@ -450,6 +495,7 @@ lval_eval_sym(lval_t* v)
         else if (strcmp(v->cell[0]->chars, "*") == 0) r = lval_eval_mul(v);
         else if (strcmp(v->cell[0]->chars, "/") == 0) r = lval_eval_div(v);
         else if (strcmp(v->cell[0]->chars, "list") == 0) r = lval_eval_list(v);
+        else if (strcmp(v->cell[0]->chars, "head") == 0) r = lval_eval_head(v);
 
         if (r == NULL) panic();
 
@@ -549,7 +595,7 @@ main(void)
         mpca_lang(MPCA_LANG_DEFAULT,
 "\
 num   : /-?[0-9]+/ ;\
-sym   : '+' | '-' | '*' | '/' | \"list\" ;\
+sym   : '+' | '-' | '*' | '/' | \"list\" | \"head\" ;\
 sexpr : '(' <expr>* ')' ;\
 qexpr : '{' <expr>* '}' ;\
 expr  : <num> | <sym> | <sexpr> | <qexpr> ;\
