@@ -1,20 +1,12 @@
 #include <stdbool.h>
-#include <stdio.h>
 #include <stdlib.h>
-
-#include <limits.h>
 #include <string.h>
 
 #include "panic.h"
-#include "my_readline.h"
-
 #include "mpc.h"
 
-
-
-
-
-
+#include "lval.h"
+#include "lval_build.h"
 
 lval_t*
 lval_build_num_from_ast(mpc_ast_t* t)

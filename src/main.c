@@ -2,25 +2,20 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include <limits.h>
-#include <string.h>
-
-#include "panic.h"
-#include "my_readline.h"
-
+#include "cli.h"
+#include "cli.h"
 #include "mpc.h"
 
-
-
-
-
-
+#include "lval.h"
+#include "lval_build.h"
+#include "lval_eval.h"
+#include "lval_print.h"
 
 int 
 main(void)
 {
         // Set up readline.
-        readline_t* my_rl = my_rl_create("<- ", 80);
+        cli_t* cli = cli_create("<- ", 80);
 
         // Set up the parser.
         mpc_parser_t* num_parser = mpc_new("num");
@@ -53,7 +48,7 @@ expr  : <num> | <sym> | <sexpr> | <qexpr> ;\
         while (true)
         {
                 // READ
-                char* input_buffer = my_rl_readline(my_rl);
+                char* input_buffer = cli_read_line(cli);
                 if (!input_buffer)
                 {
                         printf("\n");
@@ -94,7 +89,7 @@ expr  : <num> | <sym> | <sexpr> | <qexpr> ;\
                 qexpr_parser,
                 expr_parser 
         );
-        my_rl_destroy(my_rl);
+        cli_destroy(cli);
 
         return EXIT_SUCCESS;
 }

@@ -1,25 +1,25 @@
 // ============================================================================
 //      
-//      my_readline.h
+//      cli.h
 //      A basic library to read input from the console.
 //
 // ============================================================================
 
-#ifndef MY_READLINE_H
-#define MY_READLINE_H
+#ifndef CLI_H
+#define CLI_H
 
 #define MY_READLINE_HISTORY_CAP_INIT 256
 
-typedef struct readline_t {
+typedef struct cli_t {
         char*   prompt;
         int     buf_size;
         int     history_len;
         int     history_cap;
         char**  history;
-} readline_t;
+} cli_t;
 
-readline_t* my_rl_create(char* prompt, int buf_size);
-void my_rl_destroy(readline_t* r);
-char* my_rl_readline(readline_t* r);
+cli_t* cli_create(char* prompt, int buf_size);
+void cli_destroy(cli_t* r);
+char* cli_read_line(cli_t* r);
 
 #endif

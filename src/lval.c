@@ -1,32 +1,7 @@
-#include <stdbool.h>
-#include <stdio.h>
 #include <stdlib.h>
-
-#include <limits.h>
 #include <string.h>
 
-#include "panic.h"
-#include "my_readline.h"
-
-#include "mpc.h"
-
-
-
-
-
-
-
-typedef enum lval_type_t { LVAL_ERR, LVAL_NUM, LVAL_SYM, LVAL_SEXPR, LVAL_QEXPR } lval_type_t;
-
-typedef struct lval_t lval_t;
-
-struct lval_t {
-        lval_type_t     type;
-        char*           chars;
-        long            num;
-        int             cell_count;
-        lval_t**        cell;
-};
+#include "lval.h"
 
 lval_t*
 lval_create_err(char* err)
@@ -104,16 +79,6 @@ lval_destroy(lval_t* v)
 
         free(v);
 }
-
-
-
-
-
-
-
-// ============================================================================
-//      Lisp Value Modification Functions
-// ============================================================================
 
 void
 lval_insert_cell(lval_t* v, lval_t* new_cell)

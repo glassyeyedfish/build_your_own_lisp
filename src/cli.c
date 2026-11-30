@@ -1,6 +1,6 @@
 // ============================================================================
 //      
-//      my_readline.c
+//      cli.c
 //      A basic library to read input from the console.
 //
 // ============================================================================
@@ -9,12 +9,12 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "my_readline.h"
+#include "cli.h"
 
-readline_t* 
-my_rl_create(char* prompt, int buf_size)
+cli_t*
+cli_create(char* prompt, int buf_size)
 {
-        readline_t* r = malloc(sizeof(readline_t));
+        cli_t* r = malloc(sizeof(cli_t));
 
         r->prompt = malloc(sizeof(char) * (strlen(prompt) + 1));
         strcpy(r->prompt, prompt);
@@ -30,7 +30,7 @@ my_rl_create(char* prompt, int buf_size)
 }
 
 void 
-my_rl_destroy(readline_t* r)
+cli_destroy(cli_t* r)
 {
         for (int i = 0; i < r->history_len; i += 1)
         {
@@ -42,7 +42,7 @@ my_rl_destroy(readline_t* r)
 }
 
 char* 
-my_rl_readline(readline_t* r)
+cli_read_line(cli_t* r)
 {
         if (r->history_len >= r->history_cap)
         {
