@@ -160,6 +160,7 @@ lval_eval_head(lval_t* v)
         lval_t* r = lval_take_cell(v, 1);
         lval_destroy(v);
         while (r->cell_count > 1) lval_erase_cell(r, r->cell_count - 1);
+
         return r;
 }
 
@@ -180,7 +181,7 @@ lval_eval_tail(lval_t* v)
         if (v->cell[1]->type != LVAL_QEXPR)
         {
                 lval_destroy(v);
-                return lval_create_err("Function 'tail' arg must be a Q-Expression!");
+                return lval_create_err("Function 'tail' arg must be a q-expression!");
         }
 
         if (v->cell[1]->cell_count < 1)
@@ -192,7 +193,31 @@ lval_eval_tail(lval_t* v)
         lval_t* r = lval_take_cell(v, 1);
         lval_destroy(v);
         lval_erase_cell(r, 0);
+
         return r;
+}
+
+/**
+ * @param v a sexpr with more than one qexpr as args
+ *
+ * @return a qexper made by joining all the args
+ */
+lval_t*
+lval_eval_join(lval_t* v)
+{
+        if (v->cell_count < 2)
+        {
+                lval_destroy(v);
+                return lval_create_err("Function 'join' takes at least one argument!");
+        }
+
+        for (int i = 1; i < v->cell_count; i += 1)
+        {
+                if (v->cell[i]->type != LVAL_QEXPR) {
+                        lval_destroy(v);
+                        return lval_create_err("Function 'join' only takes q-expressions as arguments!");
+                }
+        }
 
         return NULL;
 }

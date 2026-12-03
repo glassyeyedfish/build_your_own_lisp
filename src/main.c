@@ -3,7 +3,6 @@
 #include <stdlib.h>
 
 #include "cli.h"
-#include "cli.h"
 #include "mpc.h"
 
 #include "lval.h"
@@ -27,7 +26,7 @@ main(void)
         mpca_lang(MPCA_LANG_DEFAULT,
 "\
 num   : /-?[0-9]+/ ;\
-sym   : '+' | '-' | '*' | '/' | \"list\" | \"head\" | \"tail\" ;\
+sym   : '+' | '-' | '*' | '/' | \"list\" | \"head\" | \"tail\" | \"join\" ;\
 sexpr : '(' <expr>* ')' ;\
 qexpr : '{' <expr>* '}' ;\
 expr  : <num> | <sym> | <sexpr> | <qexpr> ;\
